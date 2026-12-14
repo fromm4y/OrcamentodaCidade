@@ -1,0 +1,3 @@
+Fontes hospedadas junto com o site (funcionam mesmo se a rede da escola bloquear o Google Fonts).
+- Archivo Black (Omnibus-Type) e Inter (Rasmus Andersson), subconjunto "latin".
+- Ambas sob a SIL Open Font License 1.1: https://openfontlicense.org
