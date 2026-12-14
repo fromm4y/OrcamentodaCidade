@@ -59,7 +59,7 @@
     OC.salvar();
     renderTurmaSel();
     mostrar(OC.turma().fase);
-    OC.toast('Turma ' + OC.turma().nome + ' aberta.');
+    OC.toast(OC.rotuloTurma(OC.turma().nome, true) + ' aberta.');
   }
 
   function renderSom() {
@@ -139,7 +139,7 @@
     dlgT.close();
     renderTurmaSel();
     mostrar('setup');
-    OC.toast('Turma ' + nome + ' criada.');
+    OC.toast(OC.rotuloTurma(nome, true) + ' criada.');
   });
   $('#novaNome').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#criarTurma').click(); } });
   $('#apagarTudo').addEventListener('click', async () => {

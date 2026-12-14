@@ -59,7 +59,7 @@
     ctx.fillStyle = COR.azul; ctx.fillRect(0, 0, W, 120);
     ctx.fillStyle = '#fff';
     ctx.font = '44px ' + F_TIT; ctx.fillText('Orçamento da Cidade', M, 52);
-    ctx.font = '600 22px ' + F_TXT; ctx.fillText('Câmara Mirim · Turma ' + t.nome, M, 96);
+    ctx.font = '600 22px ' + F_TXT; ctx.fillText('Câmara Mirim · ' + OC.rotuloTurma(t.nome, true), M, 96);
     const data = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
     ctx.textAlign = 'right'; ctx.fillText(data, W - M, 96); ctx.textAlign = 'left';
 

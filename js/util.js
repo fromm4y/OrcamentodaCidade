@@ -24,11 +24,17 @@ window.OC = window.OC || {};
   }
 
   /** Minúsculas e sem acentos, para comparar nomes. */
-  const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
   const plural = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
+
+  /** Troca o conteúdo de um elemento ignorando itens vazios (replaceChildren escreveria "null"). */
+  const preencher = (alvo, ...kids) => alvo.replaceChildren(...kids.flat().filter(k => k != null && k !== false));
+
+  /** "turma 9º A" ou "Turma 1" (sem repetir a palavra quando o nome já começa com ela). */
+  const rotuloTurma = (nome, maiuscula) => /^turma\b/i.test(nome.trim()) ? nome : (maiuscula ? 'Turma ' : 'turma ') + nome;
 
   const prefersReducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -91,5 +97,5 @@ window.OC = window.OC || {};
     toastTimer = setTimeout(() => t.classList.remove('on'), acao ? 7000 : 3500);
   }
 
-  Object.assign(OC, { $, $$, el, norm, uid, plural, prefersReducedMotion, confirmar, perguntar, avisar, toast });
+  Object.assign(OC, { $, $$, el, norm, uid, plural, preencher, rotuloTurma, prefersReducedMotion, confirmar, perguntar, avisar, toast });
 })(window.OC);

@@ -37,7 +37,7 @@
     const res = OC.resultado();
     $('#resTit').textContent = 'Resultado · ' + t.nome;
     const faltam = OC.valida().filter(p => !t.votos[p.id]);
-    $('#resRegra').replaceChildren(
+    OC.preencher($('#resRegra'),
       el('b', { text: explicar(res) }),
       el('br'), el('span', { class: 'muted', text: REGRA }),
       faltam.length ? el('span', { class: 'aviso-inline', text: ' ⚠️ Não ' + (faltam.length === 1 ? 'investiu' : 'investiram') + ': ' + listaNomes(faltam.map(p => p.s)) + '.' }) : null);
@@ -93,13 +93,14 @@
     const box = $('#revConteudo');
     const ov = $('#revela');
     ov.classList.remove('hide');
+    $('#toast').classList.remove('on');
     $('header.top').inert = true;
     $('main').inert = true;
     $('#revFechar').classList.add('hide');
     limparTimers();
     if (OC.prefersReducedMotion()) return final(res);
     const cont = el('div', { class: 'contagem', 'aria-live': 'assertive' });
-    box.replaceChildren(el('p', { class: 'rev-rot', id: 'revTit', text: 'E o projeto vencedor da turma ' + OC.turma().nome + ' é…' }), cont);
+    OC.preencher(box, el('p', { class: 'rev-rot', id: 'revTit', text: 'E o projeto vencedor da ' + OC.rotuloTurma(OC.turma().nome) + ' é…' }), cont);
     OC.som('rufar');
     ['3', '2', '1'].forEach((n, i) => timers.push(setTimeout(() => {
       cont.textContent = n;
@@ -113,8 +114,8 @@
     const box = $('#revConteudo');
     const t = OC.turma();
     if (res.tipo === 'compartilhada') {
-      box.replaceChildren(
-        el('p', { class: 'rev-rot', text: 'Turma ' + t.nome }),
+      OC.preencher(box,
+        el('p', { class: 'rev-rot', text: OC.rotuloTurma(t.nome, true) }),
         el('h2', { id: 'revTit', text: 'Empate! 🤝' }),
         el('ul', { class: 'rev-empate' }, ...res.vencedores.map(p => el('li', null,
           el('span', { class: 'ico grande', style: { background: p.tema.cor }, 'aria-hidden': 'true', text: p.tema.icone }),
@@ -124,8 +125,8 @@
       OC.som('empate');
     } else {
       const v = res.vencedores[0];
-      box.replaceChildren(
-        el('p', { class: 'rev-rot', text: 'Projeto vencedor da turma ' + t.nome }),
+      OC.preencher(box,
+        el('p', { class: 'rev-rot', text: 'Projeto vencedor da ' + OC.rotuloTurma(t.nome) }),
         el('span', { class: 'ico enorme', style: { background: v.tema.cor }, 'aria-hidden': 'true', text: v.tema.icone }),
         el('h2', { id: 'revTit', text: v.s }),
         el('p', { class: 'rev-proj', text: v.p }),

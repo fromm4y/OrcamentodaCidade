@@ -263,3 +263,6 @@ label{font-weight:600}
   .matriz td[style]{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .ico{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* "Faltam X moedas" é informação para a turma: legível mesmo desabilitado. */
+#confirm:disabled{opacity:1;background:var(--track);border-color:#8f99bd;color:var(--ink)}
