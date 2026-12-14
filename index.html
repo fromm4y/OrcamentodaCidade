@@ -4,53 +4,248 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orçamento da Cidade</title>
-<meta name="claude:search" content="Votação de orçamento participativo para a sala de aula: cada grupo (secretaria da cidade) distribui moedas entre as propostas dos outros grupos, e um ranking com barras cresce ao vivo no telão. Termina anunciando o projeto vencedor. Visual de cidade colorida, estilo câmara municipal mirim.">
+<meta name="description" content="Votação de orçamento participativo para a sala de aula: cada secretaria da cidade defende um projeto na Câmara Mirim e distribui moedas entre as propostas das outras. Ranking ao vivo e revelação do vencedor no telão.">
+<meta name="theme-color" content="#1f3fb4">
+<link rel="preload" href="fonts/archivo-black-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-<header class="top"><div class="wrap">
-  <div><h1>Orçamento da Cidade</h1><p>Sessão da Câmara Mirim: quem vai receber o investimento?</p></div>
-  <button class="btn" style="border-color:#fff;color:#fff" id="reset">Nova votação</button>
-</div></header>
-
-<section class="setup wrap" id="setup">
-  <h2>1. Propostas das secretarias</h2>
-  <p class="muted">Escreva o nome de cada secretaria e o projeto que ela defendeu na Câmara Mirim. As propostas abaixo são exemplos: troque pelas da sua turma.</p>
-  <div id="rows"></div>
-  <button class="btn" id="add">+ Adicionar secretaria</button>
-  <div class="opts">
-    <div><label for="coins">Moedas por secretaria</label><input id="coins" type="number" min="3" max="30" value="10"></div>
-    <button class="btn main" id="start">Começar votação</button>
+<header class="top">
+  <div class="top-in">
+    <div class="marca">
+      <h1>Orçamento da Cidade</h1>
+      <p>Câmara Mirim · quem vai receber o investimento?</p>
+    </div>
+    <div class="top-ctrl">
+      <label class="turma-sel"><span>Turma</span>
+        <select id="turmaSel" aria-label="Turma atual"></select>
+      </label>
+      <button class="btn claro" id="btnTurmas" type="button">🏫 Turmas</button>
+      <button class="btn claro" id="btnSom" type="button" aria-pressed="false">🔇 Som desligado</button>
+      <button class="btn claro" id="btnTela" type="button">⛶ Tela cheia</button>
+    </div>
   </div>
-</section>
+  <nav class="passos" aria-label="Etapas da aula">
+    <button type="button" data-fase="setup"><b>1</b> Propostas</button>
+    <button type="button" data-fase="camara"><b>2</b> Câmara Mirim</button>
+    <button type="button" data-fase="vote"><b>3</b> Votação</button>
+    <button type="button" data-fase="result"><b>4</b> Resultado</button>
+  </nav>
+</header>
 
-<section class="wrap hide" id="voting">
-  <div class="vote">
-    <div class="board"><h2>Ranking ao vivo</h2><div id="bars"></div></div>
-    <div class="turn">
-      <h3>2. Quem vota agora?</h3>
-      <div class="who" id="who"></div>
-      <div id="give" class="hide">
-        <p><b id="curName"></b> distribui suas moedas (não pode investir em si mesma):</p>
-        <div class="wallet" id="wallet"></div>
-        <div id="giveRows"></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-          <button class="btn coin" id="confirm">Confirmar investimento</button>
-          <button class="btn" id="cancel">Cancelar</button>
-        </div>
-      </div>
-      <button class="btn main" id="finish" style="margin-top:18px;width:100%">Encerrar e revelar vencedor</button>
+<div class="faixa-erro hide" id="avisoSalvar" role="alert">
+  ⚠️ Este navegador não está deixando salvar (modo anônimo ou memória cheia). A votação funciona, mas some se a aba for fechada.
+</div>
+
+<main>
+<!-- ============ 1. PROPOSTAS ============ -->
+<section class="tela wrap" id="setup" aria-labelledby="setupTit">
+  <h2 id="setupTit">Propostas das secretarias</h2>
+  <p class="muted">Uma linha por secretaria, com o projeto que ela vai defender na Câmara Mirim. Ícone e cor aparecem sozinhos.</p>
+  <p class="aviso hide" id="avisoVotos">⚠️ Esta turma já tem investimentos. Corrigir nomes não muda nada; remover uma secretaria apaga os investimentos feitos por ela e para ela.</p>
+
+  <div class="linhas" id="rows"></div>
+
+  <div class="acoes">
+    <button class="btn" id="add" type="button">＋ Adicionar secretaria</button>
+    <button class="btn" id="btnColar" type="button" aria-expanded="false" aria-controls="colar">📋 Colar lista</button>
+    <button class="btn" id="btnExemplo" type="button">↺ Usar exemplo</button>
+  </div>
+
+  <div class="colar hide" id="colar">
+    <label for="colarTxt"><b>Cole a lista: uma secretaria por linha, com o projeto depois de um traço</b></label>
+    <textarea id="colarTxt" rows="6" spellcheck="false" placeholder="Mobilidade - Aplicativo com horário real dos ônibus&#10;Saúde - Campanha sobre vacinação&#10;Meio Ambiente - Mapa de descarte de lixo"></textarea>
+    <p class="muted mini-txt">Também vale separar com dois-pontos, ponto e vírgula, barra vertical ou tabulação (colando do Excel/Planilhas).</p>
+    <div class="acoes">
+      <button class="btn main" id="colarSub" type="button">Substituir a lista</button>
+      <button class="btn" id="colarAdd" type="button">Adicionar no fim</button>
+      <button class="btn" id="colarFechar" type="button">Fechar</button>
+    </div>
+  </div>
+
+  <div class="opts">
+    <div class="campo">
+      <label for="moedas">Moedas por secretaria</label>
+      <input id="moedas" type="number" inputmode="numeric" min="3" max="30" value="10">
+      <small class="muted hide" id="moedasTrava">Para mudar, limpe os votos da turma.</small>
+    </div>
+    <div class="campo">
+      <label for="tempo">Tempo de fala</label>
+      <select id="tempo">
+        <option value="30">30 segundos</option>
+        <option value="45">45 segundos</option>
+        <option value="60">1 minuto</option>
+        <option value="90">1 min e 30 s</option>
+        <option value="120">2 minutos</option>
+        <option value="180">3 minutos</option>
+      </select>
+    </div>
+    <div class="opts-btns">
+      <button class="btn main grande" id="irCamara" type="button">Começar a Câmara Mirim ⏱️</button>
+      <button class="btn" id="irVotacao" type="button">Pular direto para a votação</button>
     </div>
   </div>
 </section>
 
-<div class="win hide" id="win"><div class="box">
-  <p class="muted" style="margin:0">Projeto vencedor da turma</p>
-  <h2 id="wName"></h2><p id="wProj" style="font-size:20px"></p><p id="wCoins" class="muted"></p>
-  <button class="btn main" id="closeWin">Voltar ao ranking</button>
-</div></div>
+<!-- ============ 2. CÂMARA MIRIM ============ -->
+<section class="tela wrap hide" id="camara" aria-labelledby="camTit">
+  <h2 class="sr-only" id="camTit">Câmara Mirim: defesa das propostas</h2>
+  <div class="cam-grid">
+    <div class="cam-card" id="camCard">
+      <p class="cam-rot" id="camRot">Agora defende sua proposta</p>
+      <div class="cam-quem">
+        <span class="ico grande" id="camIco" aria-hidden="true"></span>
+        <div><p class="cam-nome" id="camNome"></p><p class="cam-proj" id="camProj"></p></div>
+      </div>
+      <div class="relogio" id="relogio" role="timer" aria-live="off">1:00</div>
+      <div class="cam-prog" aria-hidden="true"><div id="camBarra"></div></div>
+      <p class="cam-msg" id="camMsg" aria-live="assertive"></p>
+      <div class="cam-ctrl">
+        <button class="btn" id="camAnt" type="button">◀ Anterior</button>
+        <button class="btn coin grande" id="camPlay" type="button">▶ Iniciar</button>
+        <button class="btn" id="camReiniciar" type="button">↺ Reiniciar</button>
+        <button class="btn" id="camMais" type="button">＋15 s</button>
+        <button class="btn main" id="camProx" type="button">Próxima ▶</button>
+      </div>
+    </div>
+    <aside class="cam-lado" aria-labelledby="camOrdemTit">
+      <h3 id="camOrdemTit">Ordem de fala</h3>
+      <ol class="cam-ordem" id="camOrdem"></ol>
+      <button class="btn" id="camSortear" type="button">🎲 Sortear ordem</button>
+      <button class="btn main grande" id="camVotar" type="button">Ir para a votação →</button>
+    </aside>
+  </div>
+</section>
 
+<!-- ============ 3. VOTAÇÃO ============ -->
+<section class="tela wrap hide" id="vote" aria-labelledby="voteTit">
+  <div class="vote-grid">
+    <div class="painel placar">
+      <div class="painel-top">
+        <h2 id="voteTit">Ranking ao vivo</h2>
+        <button class="btn mini" id="btnOculto" type="button" aria-pressed="false">🙈 Esconder placar</button>
+      </div>
+      <div id="bars" class="barras" aria-live="polite"></div>
+      <div class="oculto-msg hide" id="ocultoMsg"><span aria-hidden="true">🤫</span> Placar escondido: a surpresa fica para a revelação!</div>
+    </div>
+    <div class="painel vez">
+      <div class="painel-top">
+        <h3>Quem investe agora?</h3>
+        <span class="progresso" id="progresso"></span>
+      </div>
+      <div class="who" id="who" role="group" aria-label="Escolha a secretaria que vai investir"></div>
+      <div id="give" class="hide">
+        <p class="give-tit"><span id="curIco" aria-hidden="true"></span> <b id="curName"></b> investe <b id="curMoedas"></b> (não pode investir em si mesma)</p>
+        <div class="wallet" id="wallet" aria-hidden="true"></div>
+        <p class="sr-only" id="walletTxt" aria-live="polite"></p>
+        <div id="giveRows"></div>
+        <div class="acoes">
+          <button class="btn coin grande" id="confirm" type="button">✔ Confirmar investimento</button>
+          <button class="btn" id="cancel" type="button">Cancelar</button>
+        </div>
+      </div>
+      <div class="vez-fim">
+        <button class="btn" id="undo" type="button" disabled>↶ Desfazer último</button>
+        <button class="btn main grande" id="finish" type="button">🎉 Revelar resultado</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. RESULTADO ============ -->
+<section class="tela wrap hide" id="result" aria-labelledby="resTit">
+  <div class="res-top">
+    <h2 id="resTit">Resultado</h2>
+    <div class="acoes sem-imprimir">
+      <button class="btn coin" id="btnRever" type="button">🎉 Ver a revelação de novo</button>
+      <button class="btn" id="btnPng" type="button">🖼️ Baixar imagem (PNG)</button>
+      <button class="btn" id="btnImprimir" type="button">🖨️ Imprimir</button>
+      <button class="btn" id="btnVoltarVoto" type="button">← Voltar à votação</button>
+    </div>
+  </div>
+  <p class="res-regra" id="resRegra"></p>
+  <div class="res-grid">
+    <div class="painel">
+      <h3>Ranking final</h3>
+      <ol class="res-rank" id="resRank"></ol>
+    </div>
+    <div class="painel">
+      <h3 id="matrizTit">Quem investiu em quem</h3>
+      <p class="muted mini-txt">Cada linha é uma secretaria investindo; cada coluna, quem recebeu. Quanto mais escuro, mais moedas.</p>
+      <div class="matriz-wrap"><table class="matriz" id="matriz" aria-labelledby="matrizTit"></table></div>
+    </div>
+  </div>
+  <div class="painel conversa">
+    <h3>💬 Para conversar com a turma</h3>
+    <ul>
+      <li>Que critérios vocês usaram para escolher onde investir: necessidade, quantas pessoas o projeto ajuda, custo, amizade?</li>
+      <li>Alguma secretaria espalhou as moedas e outra concentrou tudo em um projeto? Por quê?</li>
+      <li>O projeto vencedor resolve um problema real de Barueri? Como a tecnologia ajuda nisso?</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<!-- ============ REVELAÇÃO ============ -->
+<div class="revela hide" id="revela" role="dialog" aria-modal="true" aria-labelledby="revTit">
+  <div class="rev-box" id="revBox">
+    <div id="revConteudo"></div>
+    <button class="btn main grande" id="revFechar" type="button">Ver resultado completo</button>
+  </div>
+</div>
+
+<!-- ============ TURMAS ============ -->
+<dialog class="dlg dlg-largo" id="dlgTurmas" aria-labelledby="turmasTit">
+  <h2 id="turmasTit">Turmas</h2>
+  <p class="muted">Cada turma guarda as próprias secretarias, projetos e resultados neste computador.</p>
+  <ul class="turmas" id="listaTurmas"></ul>
+  <div class="nova-turma">
+    <label for="novaNome"><b>Nova turma</b></label>
+    <div class="nova-linha">
+      <input id="novaNome" maxlength="40" placeholder="Ex.: 9º A manhã" autocomplete="off">
+      <select id="novaModo" aria-label="Como começar a nova turma">
+        <option value="nomes">Copiar só as secretarias</option>
+        <option value="tudo">Copiar secretarias e projetos</option>
+        <option value="exemplo">Começar com o exemplo</option>
+        <option value="vazia">Começar em branco</option>
+      </select>
+      <button class="btn main" id="criarTurma" type="button">Criar</button>
+    </div>
+  </div>
+  <div class="acoes dlg-rodape">
+    <button class="btn perigo" id="apagarTudo" type="button">Apagar todas as turmas</button>
+    <button class="btn main" id="fecharTurmas" type="button">Fechar</button>
+  </div>
+</dialog>
+
+<!-- ============ DIÁLOGO GENÉRICO ============ -->
+<dialog class="dlg" id="dlg" aria-labelledby="dlgTitulo" aria-describedby="dlgTexto">
+  <h2 id="dlgTitulo"></h2>
+  <p id="dlgTexto"></p>
+  <div id="dlgCampoWrap" class="hide">
+    <label for="dlgCampo" id="dlgCampoRotulo"></label>
+    <input id="dlgCampo" autocomplete="off">
+  </div>
+  <div class="acoes dlg-rodape">
+    <button class="btn" id="dlgNao" type="button">Cancelar</button>
+    <button class="btn main" id="dlgOk" type="button">Confirmar</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="confete" aria-hidden="true"></div>
+
+<script src="js/util.js"></script>
+<script src="js/temas.js"></script>
+<script src="js/store.js"></script>
+<script src="js/som.js"></script>
+<script src="js/propostas.js"></script>
+<script src="js/camara.js"></script>
+<script src="js/votacao.js"></script>
+<script src="js/resultado.js"></script>
+<script src="js/exportar.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
