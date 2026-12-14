@@ -1,0 +1,14 @@
+{
+  "name": "orcamento-da-cidade-testes",
+  "private": true,
+  "description": "Testes de ponta a ponta do Orçamento da Cidade (o site em si não precisa de build).",
+  "scripts": {
+    "test": "playwright test --trace off --grep-invert @screenshots",
+    "screenshots": "playwright test --trace off --grep @screenshots"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.63.0",
+    "http-server": "^14.1.1"
+  }
+}

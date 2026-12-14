@@ -1,0 +1,3 @@
+# O site é só index.html + css/ + js/ + fonts/. Testes e imagens de documentação não vão para a Vercel.
+tests/
+docs/
